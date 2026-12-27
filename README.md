@@ -2,6 +2,10 @@
 
 An analysis of 3,055 U.S. hospitals in Medicare's **Hospital Readmissions Reduction Program (HRRP)**, using SQL (PostgreSQL) and Python (pandas, matplotlib).
 
+## Skills shown
+
+PostgreSQL, SQL joins, CTEs, conditional aggregation, `HAVING`, window functions (`RANK`), data cleaning of real government data, pandas `groupby`/`qcut`, rank correlation, and data visualization with matplotlib.
+
 ## Why this matters
 
 Hospitals lose up to 3% of their Medicare payments when too many patients come back within 30 days of discharge. A hospital quality or finance team wants to know:
@@ -119,7 +123,3 @@ psql readmissions
 | `q*.csv`, `data_quality.csv` | Result tables |
 | `q*.png` | The charts used above |
 | `requirements.txt` | Python packages needed |
-
-## Skills shown
-
-PostgreSQL, SQL joins, CTEs, conditional aggregation, `HAVING`, window functions (`RANK`), data cleaning of real government data, pandas `groupby`/`qcut`, rank correlation, and data visualization with matplotlib.
