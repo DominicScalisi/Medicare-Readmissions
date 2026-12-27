@@ -1,7 +1,7 @@
--- Schema for the Medicare readmissions analysis (SQLite)
-DROP TABLE IF EXISTS hospitals;
-DROP TABLE IF EXISTS readmissions;
-DROP TABLE IF EXISTS conditions;
+-- Schema for the Medicare readmissions analysis (PostgreSQL)
+DROP TABLE IF EXISTS hospitals CASCADE;
+DROP TABLE IF EXISTS readmissions CASCADE;
+DROP TABLE IF EXISTS conditions CASCADE;
 
 -- One row per Medicare-registered hospital (CMS Hospital General Information)
 CREATE TABLE hospitals (
@@ -23,9 +23,9 @@ CREATE TABLE readmissions (
     measure_code     TEXT,
     discharges       INTEGER,            -- NULL when CMS shows N/A
     footnote         TEXT,
-    excess_ratio     REAL,               -- predicted / expected; above 1.0 = more readmissions than expected
-    predicted_rate   REAL,
-    expected_rate    REAL,
+    excess_ratio     DOUBLE PRECISION, -- predicted / expected; above 1.0 = more readmissions than expected
+    predicted_rate   DOUBLE PRECISION,
+    expected_rate    DOUBLE PRECISION,
     readmissions     INTEGER,            -- NULL when CMS shows "Too Few to Report"
     PRIMARY KEY (facility_id, measure_code)
 );

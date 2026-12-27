@@ -1,20 +1,22 @@
 """Run the SQL analysis, add a pandas analysis, and save tables and charts.
 
 Run (after load_data.py):  python analysis.py
+Uses the same DATABASE_URL setting as load_data.py.
 Outputs: one CSV table per question and five PNG charts, saved next to this script
 """
+import os
 import re
 import textwrap
-import sqlite3
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+from sqlalchemy import create_engine, text
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT / "readmissions.db"
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg2:///readmissions")
 OUT = ROOT     # result tables are saved next to the scripts
 CHARTS = ROOT  # and so are the charts
 
@@ -30,12 +32,12 @@ plt.rcParams.update({
 
 
 def run_sql_file(con):
-    """Run every '-- name:' query in sql/02_analysis_queries.sql and return {name: DataFrame}."""
-    text = (ROOT / "02_analysis_queries.sql").read_text()
+    """Run every '-- name:' query in 02_analysis_queries.sql and return {name: DataFrame}."""
+    sql_text = (ROOT / "02_analysis_queries.sql").read_text()
     results = {}
-    for block in re.split(r"^-- name: ", text, flags=re.M)[1:]:
+    for block in re.split(r"^-- name: ", sql_text, flags=re.M)[1:]:
         name, body = block.split("\n", 1)
-        results[name.strip()] = pd.read_sql(body, con)
+        results[name.strip()] = pd.read_sql(text(body), con)  # text() keeps the % in LIKE patterns literal
     return results
 
 
@@ -101,10 +103,10 @@ def spearman(x, y):
 
 def volume_analysis(con):
     """pandas: does a hospital's case volume for a condition relate to its excess ratio?"""
-    df = pd.read_sql(
+    df = pd.read_sql(text(
         """SELECT r.facility_id, c.condition, r.discharges, r.excess_ratio
            FROM readmissions r JOIN conditions c USING (measure_code)
-           WHERE r.excess_ratio IS NOT NULL AND r.discharges IS NOT NULL""", con)
+           WHERE r.excess_ratio IS NOT NULL AND r.discharges IS NOT NULL"""), con)
     # Volume quartile within each condition, so a heart-failure hospital is compared with heart-failure peers
     df["volume_quartile"] = df.groupby("condition")["discharges"].transform(
         lambda s: pd.qcut(s, 4, labels=["Q1 (lowest)", "Q2", "Q3", "Q4 (highest)"]))
@@ -122,16 +124,16 @@ def volume_analysis(con):
 
 def star_correlation(con):
     """pandas: hospital-level correlation between star rating and average excess ratio."""
-    df = pd.read_sql(
+    df = pd.read_sql(text(
         """SELECT h.star_rating, AVG(r.excess_ratio) AS avg_ratio
            FROM readmissions r JOIN hospitals h USING (facility_id)
            WHERE r.excess_ratio IS NOT NULL AND h.star_rating IS NOT NULL
-           GROUP BY r.facility_id""", con)
+           GROUP BY h.facility_id, h.star_rating"""), con)
     return spearman(df["star_rating"], df["avg_ratio"]), len(df)
 
 
 def main():
-    with sqlite3.connect(DB) as con:
+    with create_engine(DATABASE_URL).connect() as con:
         res = run_sql_file(con)
         vol_table, vol_corr = volume_analysis(con)
         star_rho, star_n = star_correlation(con)

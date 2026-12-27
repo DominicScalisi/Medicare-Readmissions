@@ -1,6 +1,6 @@
 # Medicare Hospital Readmissions: Which Hospitals Readmit More Patients Than Expected?
 
-An analysis of 3,055 U.S. hospitals in Medicare's **Hospital Readmissions Reduction Program (HRRP)**, using SQL (SQLite) and Python (pandas, matplotlib).
+An analysis of 3,055 U.S. hospitals in Medicare's **Hospital Readmissions Reduction Program (HRRP)**, using SQL (PostgreSQL) and Python (pandas, matplotlib).
 
 ## Why this matters
 
@@ -28,7 +28,7 @@ Six conditions are scored: heart attack, heart failure, pneumonia, COPD, bypass 
 
 ## Method
 
-1. **Clean and load the data** (`load_data.py`): Read both CMS files with pandas, convert placeholder text such as "N/A", "Too Few to Report" and "Not Available" into true NULL values, and load the results into three SQLite tables: `hospitals`, `readmissions` and a `conditions` lookup. The table design is in `01_schema.sql`.
+1. **Clean and load the data** (`load_data.py`): Read both CMS files with pandas, convert placeholder text such as "N/A", "Too Few to Report" and "Not Available" into true NULL values, and load the results into three PostgreSQL tables: `hospitals`, `readmissions` and a `conditions` lookup. The table design is in `01_schema.sql`.
 2. **Answer questions 1 to 5 with SQL** (`02_analysis_queries.sql`): Combine the tables with joins, organize the logic with CTEs, group results with `CASE` statements, filter out small samples with `HAVING`, and rank Florida hospitals with a `RANK()` window function.
 3. **Go further with pandas** (`analysis.py`): Split hospitals into case-volume quartiles within each condition (`groupby` + `qcut`), test the link between volume and readmissions with Spearman rank correlations, and create five charts. Every result table is also saved as a CSV file.
 
@@ -73,18 +73,36 @@ Six conditions are scored: heart attack, heart failure, pneumonia, COPD, bypass 
 
 ## How to run it
 
-Requires Python 3.9+.
+Requires Python 3.9+ and PostgreSQL 14 or newer.
+
+1. **Install PostgreSQL.** On a Mac, [Postgres.app](https://postgresapp.com) is the quickest option. On Windows, use the installer from [postgresql.org](https://www.postgresql.org/download/).
+2. **Create an empty database** called `readmissions`:
+
+   ```bash
+   createdb readmissions
+   ```
+
+3. **Install the Python packages, load the data and run the analysis:**
+
+   ```bash
+   pip install -r requirements.txt
+   python load_data.py     # creates the tables and loads the two CMS CSV files
+   python analysis.py      # runs the SQL, prints results, rewrites the CSV tables and PNG charts
+   ```
+
+The scripts connect to a local database named `readmissions` as your own user. If your PostgreSQL needs a username and password (the Windows installer sets one up for the `postgres` user), set `DATABASE_URL` before running the scripts:
 
 ```bash
-pip install -r requirements.txt
-python load_data.py     # builds readmissions.db from the two CMS CSV files
-python analysis.py      # runs the SQL, prints results, rewrites the CSV tables and PNG charts
+# Mac or Linux
+export DATABASE_URL="postgresql+psycopg2://postgres:YOUR_PASSWORD@localhost:5432/readmissions"
+# Windows PowerShell
+$env:DATABASE_URL = "postgresql+psycopg2://postgres:YOUR_PASSWORD@localhost:5432/readmissions"
 ```
 
 To explore the database directly:
 
 ```bash
-sqlite3 readmissions.db
+psql readmissions
 ```
 
 ## Project structure
@@ -94,7 +112,7 @@ sqlite3 readmissions.db
 | `FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv`, `Hospital_General_Information.csv` | The two CMS data files |
 | `01_schema.sql` | Table definitions and condition lookup |
 | `02_analysis_queries.sql` | One named query per question |
-| `load_data.py` | Cleaning and loading into SQLite |
+| `load_data.py` | Cleaning and loading into PostgreSQL |
 | `analysis.py` | Runs the SQL, the pandas analysis and the charts |
 | `q*.csv`, `data_quality.csv` | Result tables |
 | `q*.png` | The charts used above |
@@ -102,4 +120,4 @@ sqlite3 readmissions.db
 
 ## Skills shown
 
-SQL joins, CTEs, conditional aggregation, `HAVING`, window functions (`RANK`), data cleaning of real government data, pandas `groupby`/`qcut`, rank correlation, and data visualization with matplotlib.
+PostgreSQL, SQL joins, CTEs, conditional aggregation, `HAVING`, window functions (`RANK`), data cleaning of real government data, pandas `groupby`/`qcut`, rank correlation, and data visualization with matplotlib.
