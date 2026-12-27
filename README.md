@@ -11,7 +11,7 @@ Hospitals lose up to 3% of their Medicare payments when too many patients come b
 3. Does hospital ownership (non-profit, for-profit, government) make a difference?
 4. Do hospitals with higher CMS star ratings have fewer excess readmissions?
 5. How does Florida compare with the rest of the country, and which Florida hospitals are above expected on Medicare's six tracked conditions?
-6. (pandas) Does a hospital's patient volume affect its readmission rate?
+6. (pandas) Do hospitals that treat more patients have fewer excess readmissions?
 
 ## Data
 
@@ -81,6 +81,8 @@ Requires Python 3.9+ and PostgreSQL 14 or newer.
    ```bash
    createdb readmissions
    ```
+
+   On Windows, run `createdb -U postgres readmissions` from the PostgreSQL command prompt, or create the database in pgAdmin.
 
 3. **Install the Python packages, load the data and run the analysis:**
 
