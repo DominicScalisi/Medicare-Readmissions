@@ -1,8 +1,8 @@
-# Medicare Hospital Readmissions: Who Readmits More Patients Than Expected?
+# Medicare Hospital Readmissions: Which Hospitals Readmit More Patients Than Expected?
 
 An analysis of 3,055 U.S. hospitals in Medicare's **Hospital Readmissions Reduction Program (HRRP)**, using SQL (SQLite) and Python (pandas, matplotlib).
 
-## The business question
+## Why this matters
 
 Hospitals lose up to 3% of their Medicare payments when too many patients come back within 30 days of discharge. A hospital quality or finance team wants to know:
 
@@ -10,8 +10,8 @@ Hospitals lose up to 3% of their Medicare payments when too many patients come b
 2. Which states have the most hospitals readmitting more patients than expected?
 3. Does hospital ownership (non-profit, for-profit, government) make a difference?
 4. Do hospitals with higher CMS star ratings have fewer excess readmissions?
-5. How does Florida compare with the rest of the country, and which Florida hospitals score above expected in the most conditions?
-6. (pandas) Do hospitals that treat more patients for a condition do better on it?
+5. How does Florida compare with the rest of the country, and which Florida hospitals are above expected on Medicare's six tracked conditions?
+6. (pandas) Does a hospital's patient volume affect its readmission rate?
 
 ## Data
 
@@ -28,11 +28,11 @@ Six conditions are scored: heart attack, heart failure, pneumonia, COPD, bypass 
 
 ## Method
 
-1. **Clean and load** (`load_data.py`): read both CSVs with pandas, turn CMS placeholder text ("N/A", "Too Few to Report", "Not Available") into real NULLs, and load three tables into SQLite (`hospitals`, `readmissions`, and a `conditions` lookup). Schema in `01_schema.sql`.
-2. **Answer questions 1 to 5 in SQL** (`02_analysis_queries.sql`): joins, CTEs, `CASE` roll-ups, `HAVING` filters for small samples, and a `RANK()` window function.
-3. **Extend in pandas** (`analysis.py`): case-volume quartiles within each condition (`groupby` + `qcut`), Spearman rank correlations, and five charts saved as PNG files. Every result table is saved as a CSV file.
+1. **Clean and load the data** (`load_data.py`): Read both CMS files with pandas, convert placeholder text such as "N/A", "Too Few to Report" and "Not Available" into true NULL values, and load the results into three SQLite tables: `hospitals`, `readmissions` and a `conditions` lookup. The table design is in `01_schema.sql`.
+2. **Answer questions 1 to 5 with SQL** (`02_analysis_queries.sql`): Combine the tables with joins, organize the logic with CTEs, group results with `CASE` statements, filter out small samples with `HAVING`, and rank Florida hospitals with a `RANK()` window function.
+3. **Go further with pandas** (`analysis.py`): Split hospitals into case-volume quartiles within each condition (`groupby` + `qcut`), test the link between volume and readmissions with Spearman rank correlations, and create five charts. Every result table is also saved as a CSV file.
 
-The main metric is the **share of hospital-condition scores with ERR above 1.0**. Because ERR is built so the national average is about 1.0, roughly 50% is the national midpoint; groups well above 50% are doing worse than peers with similar patients.
+**How results are measured:** each finding reports the **percentage of hospital scores with an ERR above 1.0**. ERR is designed so the national average sits near 1.0, which means about 50% of scores land above it nationally. A group well above 50% has more readmissions than hospitals with similar patients.
 
 ## Findings
 
@@ -93,7 +93,7 @@ sqlite3 readmissions.db
 |---|---|
 | `FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv`, `Hospital_General_Information.csv` | The two CMS data files |
 | `01_schema.sql` | Table definitions and condition lookup |
-| `02_analysis_queries.sql` | One named query per business question |
+| `02_analysis_queries.sql` | One named query per question |
 | `load_data.py` | Cleaning and loading into SQLite |
 | `analysis.py` | Runs the SQL, the pandas analysis and the charts |
 | `q*.csv`, `data_quality.csv` | Result tables |
