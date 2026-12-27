@@ -1,0 +1,7 @@
+condition,fl_avg_excess_ratio,rest_of_us_avg_excess_ratio,fl_pct_above_expected,rest_of_us_pct_above_expected
+Heart failure,1.028,0.9997,67.1,47.7
+Heart attack (AMI),1.0251,0.9999,64.8,48.4
+Hip/knee replacement,1.0491,1.0007,52.5,47.6
+Pneumonia,1.0143,1.0007,52.4,46.5
+Bypass surgery (CABG),1.0201,1.0003,52.3,49.7
+COPD,1.0091,1.0006,51.9,46.9

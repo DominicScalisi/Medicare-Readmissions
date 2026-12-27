@@ -1,0 +1,7 @@
+condition,hospitals_scored,hospitals_above_expected,pct_above_expected,avg_excess_ratio,avg_predicted_rate_pct,reported_readmissions
+Bypass surgery (CABG),878,438,49.9,1.0018,10.68,7153
+Heart attack (AMI),1736,862,49.7,1.0018,13.42,36231
+Heart failure,2621,1282,48.9,1.0014,19.38,169065
+Hip/knee replacement,1447,693,47.9,1.004,5.49,4998
+COPD,2323,1097,47.2,1.0011,18.0,42934
+Pneumonia,2715,1271,46.8,1.0015,15.6,131428

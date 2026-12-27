@@ -1,0 +1,5 @@
+volume_quartile,measures,median_discharges,pct_above_expected,avg_excess_ratio
+Q1 (lowest),2023,91.0,67.7,1.031
+Q2,2001,173.0,51.0,1.0083
+Q3,2010,303.0,49.5,1.0019
+Q4 (highest),2003,546.0,46.4,0.995
